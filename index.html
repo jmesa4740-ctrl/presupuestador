@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pordomingo SL Presupuesto</title>
+<meta name="claude:search" content="Presupuestador web de Pordomingo SL para instaladores de fontanería, calefacción y climatización. Se eligen partidas de un catálogo editable, se ajustan cantidades y precios, y se obtiene un presupuesto con IVA listo para guardar en PDF. Parecido a un programa de presupuestos o facturación para autónomos.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5F4;--surface:#fff;--ink:#14232B;--muted:#5B6B72;--line:#D3DBDD;--pipe:#1D5C73;--on-pipe:#fff;--brass:#B9852B;--soft:#E4EEF0;--danger:#A33A2B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A1F;--surface:#17252C;--ink:#E8EEF0;--muted:#9DB0B8;--line:#2B3D45;--pipe:#5FB0CB;--on-pipe:#0F1A1F;--brass:#E0B25A;--soft:#1F333B;--danger:#E58A7B}}
+:root[data-theme="dark"]{--bg:#0F1A1F;--surface:#17252C;--ink:#E8EEF0;--muted:#9DB0B8;--line:#2B3D45;--pipe:#5FB0CB;--on-pipe:#0F1A1F;--brass:#E0B25A;--soft:#1F333B;--danger:#E58A7B}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Barlow,system-ui,sans-serif}
+h1,h2,.num{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 120px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font-size:26px;line-height:1.1;margin:0}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:10px}
+.tabs button{border:0;background:none;color:var(--muted);font:600 15px Barlow,sans-serif;padding:8px 14px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pipe);color:var(--on-pipe)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .full{grid-column:1/-1}
+label{display:block;font-size:13px;color:var(--muted);font-weight:500}
+input,select,textarea{width:100%;margin-top:3px;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{resize:vertical;min-height:60px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--pipe);outline-offset:1px}
+.cat h3{font-size:14px;margin:12px 0 6px;color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:7px 12px;font:500 14px Barlow,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--pipe)}
+.chip b{color:var(--brass);font-weight:600;margin-left:4px}
+.line{border-top:1px solid var(--line);padding:12px 0}
+.line:first-of-type{border-top:0}
+.lrow{display:grid;grid-template-columns:70px 64px 1fr auto;gap:8px;align-items:end;margin-top:8px}
+.sub{font:700 18px "Barlow Semi Condensed",sans-serif;text-align:right;white-space:nowrap}
+.del{border:0;background:none;color:var(--danger);font:500 14px Barlow,sans-serif;cursor:pointer;padding:4px 0}
+.add{margin-top:8px;border:1px dashed var(--pipe);background:none;color:var(--pipe);padding:10px;border-radius:8px;width:100%;font:600 15px Barlow,sans-serif;cursor:pointer}
+.empty{color:var(--muted);margin:4px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--pipe);color:var(--on-pipe);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;z-index:5}
+.bar small{display:block;opacity:.85;font-size:13px}
+.bar .num{font-size:28px;font-weight:700}
+.bar button{border:0;background:var(--on-pipe);color:var(--pipe);font:600 15px Barlow,sans-serif;padding:10px 16px;border-radius:8px;cursor:pointer}
+.tot{margin-top:10px;margin-left:auto;max-width:320px}
+.tot div{display:flex;justify-content:space-between;padding:3px 0}
+.tot .g{border-top:2px solid var(--ink);margin-top:4px;padding-top:6px;font:700 20px "Barlow Semi Condensed",sans-serif}
+#preview{display:none}
+.doc{background:#fff;color:#14232B;border:1px solid var(--line);border-radius:10px;padding:24px;overflow-x:auto}
+.doc h2{font-size:30px;margin:0;color:#1D5C73}
+.doc .top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid #B9852B;padding-bottom:12px;margin-bottom:14px}
+.doc table{width:100%;border-collapse:collapse;margin:12px 0;min-width:480px}
+.doc th{text-align:left;font-size:13px;border-bottom:1px solid #14232B;padding:6px 4px}
+.doc td{padding:7px 4px;border-bottom:1px solid #D3DBDD;vertical-align:top}
+.doc .r{text-align:right;white-space:nowrap}
+.doc p{margin:4px 0}
+.hint{color:var(--muted);font-size:14px;margin:10px 0}
+body.view-prev #editor,body.view-prev .bar{display:none}
+body.view-prev #preview{display:block}
+@media (max-width:480px){.grid{grid-template-columns:1fr}.lrow{grid-template-columns:60px 56px 1fr}.sub{grid-column:1/-1;text-align:left}}
+@media print{body{background:#fff}.wrap{padding:0;max-width:none}header,#editor,.bar,.hint{display:none!important}#preview{display:block!important}.doc{border:0;padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Pordomingo SL Presupuesto</h1>
+<div class="tabs" role="tablist"><button role="tab" id="t-ed" aria-selected="true">Editar</button><button role="tab" id="t-pv" aria-selected="false">Vista previa</button></div>
+</header>
+
+<div id="editor">
+<section>
+<h2>Tu empresa</h2>
+<div class="grid">
+<label class="full">Nombre o razón social<input data-k="emp.nombre" autocomplete="off"></label>
+<label>NIF<input data-k="emp.nif"></label>
+<label>Teléfono<input data-k="emp.tel" inputmode="tel"></label>
+<label class="full">Correo<input data-k="emp.email" inputmode="email"></label>
+</div>
+</section>
+
+<section>
+<h2>Cliente y obra</h2>
+<div class="grid">
+<label>Presupuesto nº<input data-k="num"></label>
+<label>Fecha<input type="date" data-k="fecha"></label>
+<label class="full">Cliente<input data-k="cli.nombre"></label>
+<label>Teléfono<input data-k="cli.tel" inputmode="tel"></label>
+<label>Validez (días)<input type="number" min="1" data-k="validez" inputmode="numeric"></label>
+<label class="full">Dirección de la obra<input data-k="cli.dir"></label>
+<label class="full">Trabajo a realizar<input data-k="trabajo" placeholder="Ej.: cambio de caldera y purgado del circuito"></label>
+</div>
+</section>
+
+<section class="cat">
+<h2>Añadir partidas</h2>
+<p class="hint" style="margin-top:-4px">Toca una partida para añadirla. Los precios son de ejemplo: ajústalos a los tuyos.</p>
+<div id="catalog"></div>
+</section>
+
+<section>
+<h2>Partidas del presupuesto</h2>
+<div id="lines"></div>
+<button class="add" id="addLine">Añadir partida en blanco</button>
+<div class="grid" style="margin-top:14px">
+<label>Descuento (%)<input type="number" min="0" max="100" step="0.5" data-k="dto" inputmode="decimal"></label>
+<label>IVA<select data-k="iva"><option value="21">21 %</option><option value="10">10 %</option><option value="0">Sin IVA</option></select></label>
+</div>
+<div class="tot" id="tot"></div>
+</section>
+
+<section>
+<h2>Condiciones</h2>
+<div class="grid">
+<label class="full">Forma de pago<input data-k="pago"></label>
+<label class="full">Notas<textarea data-k="notas"></textarea></label>
+</div>
+<p class="hint">Si es una vivienda de más de dos años y la obra es de reforma o rehabilitación, puede aplicar IVA del 10 %. Confírmalo con tu gestor.</p>
+</section>
+</div>
+
+<div id="preview">
+<p class="hint">Para guardar el presupuesto en PDF, usa Exportar → PDF en la barra del artefacto.</p>
+<div class="doc" id="doc"></div>
+</div>
+</div>
+
+<div class="bar"><div><small>Total con IVA</small><span class="num" id="barTot">0,00 €</span></div><button id="goPv">Ver presupuesto</button></div>
+
+<script>
+var CAT=[
+{g:"Fontanería",i:[["Punto de agua fría y caliente (nuevo)","ud",85],["Cambio de grifería","ud",60],["Reparación de fuga","ud",90],["Desatasco de desagüe","ud",70],["Sustitución de inodoro","ud",180],["Termo eléctrico 80 l instalado","ud",320]]},
+{g:"Calefacción",i:[["Caldera de condensación 24 kW instalada","ud",1850],["Revisión anual de caldera","ud",75],["Purgado y equilibrado de radiadores","ud",120],["Radiador de aluminio instalado","ud",95]]},
+{g:"Climatización",i:[["Split 1x1 2.500 frig. instalado","ud",780],["Split 1x1 3.500 frig. instalado","ud",980],["Mantenimiento de aire acondicionado","ud",65],["Carga de gas refrigerante","ud",120]]},
+{g:"Mano de obra",i:[["Mano de obra oficial","h",38],["Desplazamiento","ud",20]]}
+];
+var S,KEY="presupuestador-v1";
+function def(){var d=new Date().toISOString().slice(0,10);return{emp:{nombre:"Pordomingo SL",nif:"",tel:"",email:""},cli:{nombre:"",tel:"",dir:""},num:"P-"+d.slice(0,4)+"-001",fecha:d,validez:15,trabajo:"",iva:21,dto:0,pago:"50 % al aceptar y 50 % al terminar la obra",notas:"",lines:[]}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){S=Object.assign(def(),JSON.parse(r));return}}catch(e){}S=def()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function get(p){return p.split(".").reduce(function(o,k){return o[k]},S)}
+function set(p,v){var a=p.split("."),o=S;for(var i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v}
+var eur=new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"});
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function calc(){var b=0;S.lines.forEach(function(l){b+=(+l.q||0)*(+l.p||0)});var d=b*(+S.dto||0)/100,s=b-d,v=s*(+S.iva||0)/100;return{b:b,d:d,s:s,v:v,t:s+v}}
+function fdate(s){var d=new Date(s+"T12:00:00");return isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})}
+function totals(){var c=calc();document.getElementById("barTot").textContent=eur.format(c.t);
+var h='<div><span>Base</span><span>'+eur.format(c.b)+'</span></div>';
+if(c.d)h+='<div><span>Descuento ('+S.dto+' %)</span><span>−'+eur.format(c.d)+'</span></div>';
+h+='<div><span>IVA ('+S.iva+' %)</span><span>'+eur.format(c.v)+'</span></div><div class="g"><span>Total</span><span>'+eur.format(c.t)+'</span></div>';
+document.getElementById("tot").innerHTML=h;preview()}
+function preview(){var c=calc(),e=S.emp,k=S.cli;
+var rows=S.lines.map(function(l){return'<tr><td>'+esc(l.d)+'</td><td class="r">'+esc(l.q)+' '+esc(l.u)+'</td><td class="r">'+eur.format(+l.p||0)+'</td><td class="r">'+eur.format((+l.q||0)*(+l.p||0))+'</td></tr>'}).join("");
+if(!rows)rows='<tr><td colspan="4">Aún no hay partidas.</td></tr>';
+document.getElementById("doc").innerHTML='<div class="top"><div><h2>Presupuesto</h2><p>Nº '+esc(S.num)+' · '+esc(fdate(S.fecha))+'</p></div><div style="text-align:right"><p><b>'+esc(e.nombre||"Tu empresa")+'</b></p><p>'+esc(e.nif)+'</p><p>'+esc(e.tel)+' '+esc(e.email)+'</p></div></div>'
++'<p><b>Cliente:</b> '+esc(k.nombre)+' '+esc(k.tel)+'</p><p><b>Obra:</b> '+esc(k.dir)+'</p>'+(S.trabajo?'<p><b>Trabajo:</b> '+esc(S.trabajo)+'</p>':'')
++'<table><thead><tr><th>Descripción</th><th class="r">Cantidad</th><th class="r">Precio</th><th class="r">Importe</th></tr></thead><tbody>'+rows+'</tbody></table>'
++'<div style="margin-left:auto;max-width:300px"><p style="display:flex;justify-content:space-between"><span>Base</span><span>'+eur.format(c.b)+'</span></p>'+(c.d?'<p style="display:flex;justify-content:space-between"><span>Descuento</span><span>−'+eur.format(c.d)+'</span></p>':'')
++'<p style="display:flex;justify-content:space-between"><span>IVA ('+S.iva+' %)</span><span>'+eur.format(c.v)+'</span></p><p style="display:flex;justify-content:space-between;font-size:22px;font-weight:700;border-top:2px solid #14232B;padding-top:6px"><span>Total</span><span>'+eur.format(c.t)+'</span></p></div>'
++'<p style="margin-top:18px"><b>Validez:</b> '+esc(S.validez)+' días desde la fecha del presupuesto.</p>'+(S.pago?'<p><b>Forma de pago:</b> '+esc(S.pago)+'</p>':'')+(S.notas?'<p><b>Notas:</b> '+esc(S.notas)+'</p>':'')}
+function lines(){var box=document.getElementById("lines");
+if(!S.lines.length){box.innerHTML='<p class="empty">Todavía no hay partidas. Toca una del catálogo o añade una en blanco.</p>';totals();return}
+box.innerHTML=S.lines.map(function(l,i){return'<div class="line"><label>Descripción<input data-i="'+i+'" data-f="d" value="'+esc(l.d)+'"></label><div class="lrow"><label>Cant.<input type="number" step="any" min="0" inputmode="decimal" data-i="'+i+'" data-f="q" value="'+esc(l.q)+'"></label><label>Ud.<input data-i="'+i+'" data-f="u" value="'+esc(l.u)+'"></label><label>Precio (€)<input type="number" step="any" min="0" inputmode="decimal" data-i="'+i+'" data-f="p" value="'+esc(l.p)+'"></label><div class="sub" id="s'+i+'">'+eur.format((+l.q||0)*(+l.p||0))+'</div></div><button class="del" data-del="'+i+'">Quitar partida</button></div>'}).join("");totals()}
+function catalog(){document.getElementById("catalog").innerHTML=CAT.map(function(c,ci){return'<h3>'+c.g+'</h3><div class="chips">'+c.i.map(function(it,ii){return'<button class="chip" data-c="'+ci+'-'+ii+'">'+esc(it[0])+'<b>'+eur.format(it[2])+'</b></button>'}).join("")+'</div>'}).join("")}
+function view(p){document.body.classList.toggle("view-prev",p);document.getElementById("t-ed").setAttribute("aria-selected",!p);document.getElementById("t-pv").setAttribute("aria-selected",p);window.scrollTo(0,0)}
+document.addEventListener("input",function(e){var t=e.target;
+if(t.dataset.k){var v=t.type==="number"?(t.value===""?"":+t.value):t.value;if(t.dataset.k==="iva")v=+t.value;set(t.dataset.k,v);save();totals()}
+else if(t.dataset.f){var l=S.lines[+t.dataset.i];l[t.dataset.f]=t.type==="number"?(t.value===""?"":+t.value):t.value;save();var s=document.getElementById("s"+t.dataset.i);if(s)s.textContent=eur.format((+l.q||0)*(+l.p||0));totals()}});
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+if(t.dataset.c){var a=t.dataset.c.split("-"),it=CAT[a[0]].i[a[1]];S.lines.push({d:it[0],u:it[2]?it[1]:"ud",q:1,p:it[2]});save();lines()}
+else if(t.dataset.del){S.lines.splice(+t.dataset.del,1);save();lines()}
+else if(t.id==="addLine"){S.lines.push({d:"",u:"ud",q:1,p:0});save();lines()}
+else if(t.id==="t-pv"||t.id==="goPv")view(true);
+else if(t.id==="t-ed")view(false)});
+load();
+document.querySelectorAll("[data-k]").forEach(function(el){el.value=get(el.dataset.k)});
+catalog();lines();
+</script>
+</body>
+</html>
